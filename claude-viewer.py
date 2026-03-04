@@ -672,6 +672,12 @@ class _Server(socketserver.ThreadingTCPServer):
 # ---------------------------------------------------------------------------
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description='Claude Code session viewer')
+    parser.add_argument('--no-browser', action='store_true',
+                        help='Start the server without opening a browser (useful in headless/container environments)')
+    args = parser.parse_args()
+
     # Warm the cache so first page load is instant
     files = glob.glob(os.path.join(CLAUDE_DIR, '**', '*.jsonl'), recursive=True)
     if not files:
@@ -708,7 +714,8 @@ def main():
 
     print(f'\nServing at http://localhost:{PORT}  (updates live every 5s)')
     print('Press Ctrl+C to stop.\n')
-    webbrowser.open(f'http://localhost:{PORT}')
+    if not args.no_browser:
+        webbrowser.open(f'http://localhost:{PORT}')
     try:
         server.serve_forever()
     except KeyboardInterrupt:
